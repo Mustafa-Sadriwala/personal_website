@@ -13,6 +13,10 @@ function WorkCard(props) {
         ? theme.colors.accent600
         : theme.colors.accent50;
 
+    const accentColor = props.lightTheme
+        ? theme.colors.accent50
+        : theme.colors.accent600;
+
     const StyledList = styled("ul", () => {
         return {
             paddingInlineStart: "30px",
@@ -47,6 +51,13 @@ function WorkCard(props) {
             height: "61vh",
             overflowY: "auto",
             boxShadow: "rgba(0, 0, 0, 0.16) 0px 4px 16px",
+        }}
+        overrides={{
+            Root: {
+                style: {
+                    backgroundColor: accentColor,
+                },
+            },
         }}
     >
         <Grid gridGutters={0} gridMargins={[0, 0, 24]} gridGaps={0}>

@@ -40,18 +40,20 @@ const THEME = {
   dark: "dark",
 };
 
-// theme: https://coolors.co/f6ddc5-ffcdb2-ffb4a2-f2a69f-e5989b-b5838d-917681-6d6875-4a4754
+// Pond-matched aqua ramp: pale seafoam surfaces in light mode, deep
+// teal surfaces in dark mode. accent50/accent600 double as inverse
+// text colors, so the ends must stay light/dark respectively.
 
 const primitives = {
-  accent: "#F6DDC5",
-  accent50: "#FFCDB2",
-  accent100: "#FFB4A2",
-  accent200: "#F2A69F",
-  accent300: "#E5989B",
-  accent400: "#B5838D",
-  accent500: "#917681",
-  accent600: "#6D6875",
-  accent700: "#4A4754",
+  accent: "#DFF3EE",
+  accent50: "#C9E9E2",
+  accent100: "#A5D9CE",
+  accent200: "#7CC6B8",
+  accent300: "#52B2A2",
+  accent400: "#38958A",
+  accent500: "#2A736B",
+  accent600: "#1F5650",
+  accent700: "#133936",
 };
 
 const lightTheme = createTheme(primitives, {
