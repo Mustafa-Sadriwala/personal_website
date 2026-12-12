@@ -48,106 +48,120 @@ function band(colors, t, x, y) {
 }
 
 const DAY = {
-  water: [
-    [198, 226, 212],
-    [150, 200, 186],
-    [96, 168, 168],
-    [58, 132, 148],
+  // Pond bed (seen through the water).
+  bed: [
+    [132, 178, 158],
+    [102, 160, 148],
+    [74, 138, 136],
+    [52, 116, 124],
   ],
-  ripple: [225, 242, 235],
+  // Semi-translucent surface film.
+  film: [178, 218, 232],
+  filmAlpha: 0.4,
+  ripple: [235, 248, 250],
   pad: [74, 150, 100],
   padRim: [44, 108, 70],
   padLight: [116, 188, 132],
   flower: [240, 170, 195],
   flowerCenter: [245, 220, 120],
-  weed: [48, 120, 110],
+  weed: [36, 104, 90],
   reed: [88, 140, 88],
   cattail: [112, 82, 56],
-  moon: [246, 222, 140],
-  vignette: [30, 80, 90],
+  vignette: [40, 100, 110],
 };
 
 const NIGHT = {
-  water: [
-    [22, 52, 68],
-    [15, 62, 80],
-    [10, 44, 60],
-    [6, 28, 42],
+  bed: [
+    [18, 46, 60],
+    [13, 54, 70],
+    [9, 38, 54],
+    [6, 26, 40],
   ],
-  ripple: [60, 120, 140],
+  film: [26, 74, 100],
+  filmAlpha: 0.4,
+  ripple: [70, 130, 150],
   pad: [26, 54, 40],
   padRim: [16, 36, 27],
   padLight: [44, 84, 62],
   flower: [120, 80, 100],
   flowerCenter: [160, 150, 100],
-  weed: [16, 44, 42],
+  weed: [16, 46, 44],
   reed: [30, 52, 34],
   cattail: [52, 40, 28],
-  moon: [235, 240, 248],
   vignette: [2, 10, 16],
 };
 
-// Randomly generate the pond layout for a canvas of w x h cells.
-function makeScene(w, h) {
+// Randomly generate the pond world. All positions are in world cells;
+// the camera shows a viewport-sized window that travels as you scroll.
+function makeScene(w, worldH) {
   const rand = mulberry32(20260704);
   const scene = { pads: [], weeds: [], fishes: [], reeds: [], fireflies: [] };
+  const spread = (i, n, jitter) => ((i + 0.1 + jitter * 0.8) / n) * worldH;
 
-  const padCount = 6;
+  const padCount = Math.min(40, Math.max(6, Math.round(worldH / 26)));
   for (let i = 0; i < padCount; i++) {
     const rx = 3 + Math.floor(rand() * 5);
     scene.pads.push({
       x: w * 0.06 + rand() * w * 0.88,
-      y: h * 0.08 + rand() * h * 0.84,
+      y: spread(i, padCount, rand()),
       rx,
-      ry: Math.max(2, Math.round(rx * 0.55)),
+      ry: Math.max(2, Math.round(rx * 0.6)),
       notch: rand() * Math.PI * 2,
       tint: 0.88 + rand() * 0.24,
       phase: rand() * Math.PI * 2,
-      flower: i < 2,
+      flower: rand() > 0.6,
     });
   }
 
-  for (let i = 0; i < 10; i++) {
+  const weedCount = Math.min(60, Math.max(8, Math.round(worldH / 14)));
+  for (let i = 0; i < weedCount; i++) {
     scene.weeds.push({
       x: rand() * w,
-      height: h * (0.15 + rand() * 0.3),
+      rootY: spread(i, weedCount, rand()),
+      height: 6 + rand() * 14,
       amp: 1 + rand() * 2,
       phase: rand() * Math.PI * 2,
       speed: 0.8 + rand() * 1.2,
-      depth: rand(),
     });
   }
 
   const fishTypes = ["koi", "koi", "gold", "gold", "shadow", "shadow", "koi"];
-  for (let i = 0; i < 7; i++) {
-    const dir = rand() > 0.5 ? 1 : -1;
+  const fishCount = Math.min(28, Math.max(6, Math.round(worldH / 16)));
+  for (let i = 0; i < fishCount; i++) {
     scene.fishes.push({
       x0: rand() * w,
-      y: h * (0.3 + rand() * 0.62),
-      dir,
+      y: spread(i, fishCount, rand()),
+      dir: rand() > 0.5 ? 1 : -1,
       speed: (w / 22) * (0.7 + rand() * 0.9),
       size: 2 + Math.floor(rand() * 3),
-      type: fishTypes[i],
+      type: fishTypes[i % fishTypes.length],
       phase: rand() * Math.PI * 2,
       seed: i * 131 + 7,
     });
   }
 
-  [0.045, 0.955].forEach((fx) => {
-    for (let i = 0; i < 4; i++) {
+  // Reed clusters near alternating banks as you travel down the pond.
+  const clusterCount = Math.max(2, Math.round(worldH / 80));
+  for (let c = 0; c < clusterCount; c++) {
+    const edge = c % 2 === 0 ? 0.045 : 0.955;
+    const cy = spread(c, clusterCount, rand());
+    const stalks = 3 + Math.floor(rand() * 3);
+    for (let i = 0; i < stalks; i++) {
       scene.reeds.push({
-        x: Math.round(w * fx + (rand() - 0.5) * w * 0.03),
-        height: Math.round(h * (0.1 + rand() * 0.16)),
+        x: Math.round(w * edge + (rand() - 0.5) * w * 0.05),
+        baseY: Math.round(cy + (rand() - 0.5) * 24),
+        height: Math.round(8 + rand() * 12),
         cattail: i < 2,
         phase: rand() * Math.PI * 2,
       });
     }
-  });
+  }
 
-  for (let i = 0; i < 10; i++) {
+  const flyCount = Math.min(30, Math.max(6, Math.round(worldH / 22)));
+  for (let i = 0; i < flyCount; i++) {
     scene.fireflies.push({
       x: rand() * w,
-      y: rand() * h * 0.55,
+      y: spread(i, flyCount, rand()),
       phase: rand() * Math.PI * 2,
       speed: 1 + rand() * 2,
     });
@@ -162,22 +176,22 @@ function angleDiff(a, b) {
   return d;
 }
 
-function paint(ctx, w, h, t, lightTheme, scene) {
+function paint(ctx, vw, vh, camY, worldH, t, lightTheme, scene) {
   const P = lightTheme ? DAY : NIGHT;
-  const img = ctx.createImageData(w, h);
+  const img = ctx.createImageData(vw, vh);
   const d = img.data;
+  const wyOf = (sy) => Math.min(worldH - 1, Math.max(0, Math.floor(camY + sy)));
 
-  // --- Water base ---
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      let c = band(P.water, y / h, x, y);
-      // Gentle drifting ripple rows.
-      const wv = Math.sin(x * 0.25 + t * 1.1) * 1.5 + Math.sin(x * 0.07 - t * 0.6) * 2;
-      const row = Math.round(y + wv);
-      if (((row % 9) + 9) % 9 === 0) c = lerp(c, P.ripple, lightTheme ? 0.35 : 0.3);
-      // Sparse surface glints.
-      if (hash(x, y, Math.floor(t * 2)) > 0.994) c = lerp(c, P.ripple, 0.7);
-      const i = (y * w + x) * 4;
+  // --- Layer 1: pond bed (below the surface) ---
+  for (let sy = 0; sy < vh; sy++) {
+    const wy = wyOf(sy);
+    for (let x = 0; x < vw; x++) {
+      let c = band(P.bed, wy / worldH, x, wy);
+      // Sandy / rocky bed patches.
+      const patch = hash(x >> 1, wy >> 1, 9);
+      if (patch > 0.78) c = shade(c, 0.9);
+      else if (patch < 0.12) c = shade(c, 1.08);
+      const i = (sy * vw + x) * 4;
       d[i] = c[0];
       d[i + 1] = c[1];
       d[i + 2] = c[2];
@@ -185,73 +199,43 @@ function paint(ctx, w, h, t, lightTheme, scene) {
     }
   }
 
-  const setPx = (x, y, c) => {
-    if (x < 0 || y < 0 || x >= w || y >= h) return;
-    const i = (y * w + x) * 4;
+  // Viewport-space pixel helpers (sx, syStr) over world coords (x, wy).
+  const setW = (x, wy, c) => {
+    const sy = Math.round(wy - camY);
+    if (x < 0 || sy < 0 || x >= vw || sy >= vh) return;
+    const i = (sy * vw + x) * 4;
     d[i] = c[0];
     d[i + 1] = c[1];
     d[i + 2] = c[2];
   };
-  const getPx = (x, y) => {
-    const i = (y * w + x) * 4;
+  const getW = (x, wy) => {
+    const sy = Math.round(wy - camY);
+    const i = (sy * vw + x) * 4;
     return [d[i], d[i + 1], d[i + 2]];
   };
+  const visible = (wy, margin) => wy > camY - margin && wy < camY + vh + margin;
 
-  // --- Night moon + glow (day pond is lit bright, no orb needed) ---
-  if (!lightTheme) {
-    const mx = Math.floor(w * 0.76);
-    const my = Math.floor(h * 0.16);
-    const mr = Math.max(3, Math.floor(Math.min(w, h) * 0.04));
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const dist = Math.sqrt((x - mx) * (x - mx) + (y - my) * (y - my));
-        if (dist <= mr) setPx(x, y, P.moon);
-        else if (dist <= mr + 3 && BAYER[(y % 4) * 4 + (x % 4)] > (dist - mr) / 3.5) {
-          setPx(x, y, lerp(getPx(x, y), P.moon, 0.5));
-        }
-      }
-    }
-    // Moonlight shimmer column.
-    for (let y = my + mr + 2; y < h; y++) {
-      const depth = y / h;
-      const half = 1 + Math.floor(depth * 5);
-      for (let x = mx - half; x <= mx + half; x++) {
-        if (hash(x, y, Math.floor(t * 3)) > 0.5 - depth * 0.3) {
-          setPx(x, y, lerp(getPx(x, y), P.moon, 0.35));
-        }
-      }
-    }
-    // Stars on the far water.
-    for (let y = 0; y < Math.floor(h * 0.4); y++) {
-      for (let x = 0; x < w; x++) {
-        const s = hash(x, y, 21);
-        if (s > 0.988) {
-          const tw = 0.5 + 0.5 * Math.sin(t * 2 + s * 40);
-          setPx(x, y, lerp(getPx(x, y), [255, 255, 255], 0.3 + 0.6 * tw));
-        }
-      }
-    }
-  }
-
-  // --- Underwater weed strands (behind fish) ---
+  // --- Layer 2: underwater weeds ---
   scene.weeds.forEach((wd) => {
-    const baseY = h - 1;
+    if (!visible(wd.rootY, wd.height + 4)) return;
     for (let k = 0; k < wd.height; k++) {
-      const y = Math.round(baseY - k);
+      const wy = wd.rootY - k;
       const sway = Math.round(Math.sin(k * 0.45 + t * wd.speed + wd.phase) * wd.amp);
       const x = Math.round(wd.x + sway);
-      if (x < 0 || x >= w || y < 0) continue;
+      if (x < 0 || x >= vw) continue;
       const tip = k / wd.height;
-      let c = shade(P.weed, 0.75 + tip * 0.5);
-      c = lerp(getPx(x, y), c, 0.85);
-      setPx(x, y, c);
+      const c = shade(P.weed, 0.75 + tip * 0.5);
+      setW(x, wy, c);
+      // A leaf nub every few cells.
+      if (k % 4 === 2) setW(x + (sway >= 0 ? 1 : -1), wy, shade(c, 0.9));
     }
   });
 
-  // --- Fish / koi ---
+  // --- Layer 3: fish / koi (underwater) ---
   scene.fishes.forEach((f) => {
+    if (!visible(f.y, f.size + 5)) return;
     const margin = f.size + 4;
-    const span = w + margin * 2;
+    const span = vw + margin * 2;
     let cx = (f.x0 + f.dir * t * f.speed + margin) % span;
     if (cx < 0) cx += span;
     cx = Math.round(cx - margin);
@@ -260,12 +244,10 @@ function paint(ctx, w, h, t, lightTheme, scene) {
     const ry = Math.max(1, Math.round(f.size * 0.45));
     for (let y = cy - ry - 2; y <= cy + ry + 2; y++) {
       for (let x = cx - rx - 3; x <= cx + rx + 1; x++) {
-        if (x < 0 || y < 0 || x >= w || y >= h) continue;
-        // dx>0 toward the head (accounts for swim direction).
+        if (x < 0 || x >= vw) continue;
         const dx = (x - cx) * f.dir;
         const dy = y - cy;
         const inBody = (dx / rx) * (dx / rx) + (dy / ry) * (dy / ry) <= 1;
-        // Wagging tail triangle behind the body.
         const wag = Math.round(Math.sin(t * 7 + f.phase) * 1.5);
         const tailX = -dx - rx;
         const inTail =
@@ -273,99 +255,148 @@ function paint(ctx, w, h, t, lightTheme, scene) {
         if (!inBody && !inTail) continue;
         let c;
         if (f.type === "koi") {
-          c = hash(Math.round(dx * 3 + f.seed), Math.round(dy * 3), f.seed) > 0.5
-            ? [238, 240, 234]
-            : [235, 128, 58];
-          if (inTail) c = [238, 240, 234];
+          c = hash(Math.round(dx * 3 + f.seed), Math.round(dy * 3), f.seed) > 0.62
+            ? [240, 242, 236]
+            : [226, 110, 44];
+          if (inTail) c = [226, 110, 44];
         } else if (f.type === "gold") {
-          c = dy >= 0 ? [245, 175, 105] : [232, 128, 62];
-          if (inTail) c = [232, 128, 62];
+          c = dy >= 0 ? [242, 164, 92] : [224, 116, 50];
+          if (inTail) c = [224, 116, 50];
         } else {
-          c = lightTheme ? [52, 92, 98] : [10, 26, 34];
+          c = lightTheme ? [36, 74, 82] : [10, 26, 34];
         }
-        // Eye dot on the head.
         if (inBody && dx === rx - 1 && dy === 0 && rx >= 2) c = [20, 20, 20];
-        // Dim bright fish at night so they sit in the dark water.
         if (!lightTheme && f.type !== "shadow") c = shade(c, 0.55);
-        // Underwater tint.
-        c = lerp(getPx(x, y), c, 0.8);
-        setPx(x, y, c);
+        setW(x, y, c);
       }
     }
   });
 
-  // --- Lily pads (floating on top) ---
+  // --- Layer 4: translucent surface film over everything below ---
+  for (let sy = 0; sy < vh; sy++) {
+    for (let x = 0; x < vw; x++) {
+      const i = (sy * vw + x) * 4;
+      const c = lerp([d[i], d[i + 1], d[i + 2]], P.film, P.filmAlpha);
+      d[i] = c[0];
+      d[i + 1] = c[1];
+      d[i + 2] = c[2];
+    }
+  }
+
+  // --- Layer 5: drifting surface ripples (stick to the world) ---
+  for (let sy = 0; sy < vh; sy++) {
+    const wy = wyOf(sy);
+    for (let x = 0; x < vw; x++) {
+      const wv = Math.sin(x * 0.25 + t * 1.1) * 1.5 + Math.sin(x * 0.07 - t * 0.6 + wy * 0.05) * 2;
+      const row = Math.round(wy + wv);
+      if (((row % 9) + 9) % 9 === 0) {
+        const i = (sy * vw + x) * 4;
+        const c = lerp([d[i], d[i + 1], d[i + 2]], P.ripple, lightTheme ? 0.4 : 0.35);
+        d[i] = c[0];
+        d[i + 1] = c[1];
+        d[i + 2] = c[2];
+      }
+      if (hash(x, wy, Math.floor(t * 2)) > 0.994) {
+        const i = (sy * vw + x) * 4;
+        const c = lerp([d[i], d[i + 1], d[i + 2]], P.ripple, 0.7);
+        d[i] = c[0];
+        d[i + 1] = c[1];
+        d[i + 2] = c[2];
+      }
+    }
+  }
+
+  // --- Layer 6: night moonlight shimmer drifting on the surface ---
+  if (!lightTheme) {
+    const shimmerX = vw * 0.6 + Math.sin(t * 0.15) * vw * 0.08;
+    for (let sy = 0; sy < vh; sy++) {
+      const wy = wyOf(sy);
+      for (let x = 0; x < vw; x++) {
+        const nx = (x - shimmerX) / (vw * 0.1);
+        const ny = (sy - vh * 0.35) / (vh * 0.3);
+        if (nx * nx + ny * ny < 1 && hash(x, wy, Math.floor(t * 3)) > 0.45) {
+          const i = (sy * vw + x) * 4;
+          const c = lerp([d[i], d[i + 1], d[i + 2]], [150, 190, 220], 0.4);
+          d[i] = c[0];
+          d[i + 1] = c[1];
+          d[i + 2] = c[2];
+        }
+      }
+    }
+  }
+
+  // --- Layer 7: lily pads (floating on the surface) ---
   scene.pads.forEach((p) => {
+    if (!visible(p.y, p.ry + 3)) return;
     const bob = Math.round(Math.sin(t * 0.7 + p.phase));
     const py = Math.round(p.y + bob);
     const px = Math.round(p.x);
     for (let y = py - p.ry - 1; y <= py + p.ry + 1; y++) {
       for (let x = px - p.rx - 1; x <= px + p.rx + 1; x++) {
-        if (x < 0 || y < 0 || x >= w || y >= h) continue;
+        if (x < 0 || x >= vw) continue;
         const nx = (x - px) / p.rx;
         const ny = (y - py) / p.ry;
         const dist = Math.sqrt(nx * nx + ny * ny);
         if (dist > 1) continue;
-        // Pac-man notch wedge.
         const ang = Math.atan2(ny, nx);
         if (dist > 0.15 && Math.abs(angleDiff(ang, p.notch)) < 0.32) continue;
         let c;
         if (dist > 0.78) c = shade(P.padRim, p.tint);
         else if (hash(x, y, 3) > 0.96) c = shade(P.padLight, p.tint);
         else c = shade(P.pad, p.tint);
-        setPx(x, y, c);
+        setW(x, y, c);
       }
     }
-    // Flower on select pads.
     if (p.flower) {
       const fx = px + Math.round(p.rx * 0.3);
       const fy = py - Math.round(p.ry * 0.4);
-      setPx(fx, fy, P.flowerCenter);
-      setPx(fx + 1, fy, P.flower);
-      setPx(fx - 1, fy, P.flower);
-      setPx(fx, fy + 1, P.flower);
-      setPx(fx, fy - 1, P.flower);
+      setW(fx, fy, P.flowerCenter);
+      setW(fx + 1, fy, P.flower);
+      setW(fx - 1, fy, P.flower);
+      setW(fx, fy + 1, P.flower);
+      setW(fx, fy - 1, P.flower);
     }
   });
 
-  // --- Reed clusters at the edges (foreground) ---
+  // --- Layer 8: reeds at the banks (foreground) ---
   scene.reeds.forEach((r) => {
-    const baseY = h - 1;
+    if (!visible(r.baseY, r.height + 3)) return;
     for (let k = 0; k < r.height; k++) {
-      const y = baseY - k;
-      if (y < 0) break;
+      const wy = r.baseY - k;
       const sway = Math.round(Math.sin(t * 1.2 + r.phase) * (k / r.height) * 2);
       const x = r.x + sway;
+      if (x < 0 || x >= vw - 1) continue;
       const isTip = r.cattail && k >= r.height - 5;
       if (isTip && k < r.height - 1) {
-        setPx(x, y, shade(P.cattail, 1));
-        setPx(x + 1, y, shade(P.cattail, 0.8));
-      } else if (!(r.cattail && k >= r.height - 5)) {
-        setPx(x, y, shade(P.reed, 0.8 + (k / r.height) * 0.4));
+        setW(x, wy, shade(P.cattail, 1));
+        setW(x + 1, wy, shade(P.cattail, 0.8));
+      } else if (!isTip) {
+        setW(x, wy, shade(P.reed, 0.8 + (k / r.height) * 0.4));
       }
     }
   });
 
-  // --- Night fireflies ---
+  // --- Layer 9: night fireflies above the water ---
   if (!lightTheme) {
     scene.fireflies.forEach((fl) => {
+      const wy = fl.y + Math.cos(t * 0.7 + fl.phase) * 2;
+      if (!visible(wy, 2)) return;
       const x = Math.round(fl.x + Math.sin(t * 0.9 + fl.phase) * 3);
-      const y = Math.round(fl.y + Math.cos(t * 0.7 + fl.phase) * 2);
       if (Math.sin(t * fl.speed + fl.phase * 3) > 0.45) {
-        setPx(x, y, [225, 242, 160]);
-        if (hash(x, y, 5) > 0.5) setPx(x + 1, y, [150, 180, 100]);
+        setW(x, Math.round(wy), [225, 242, 160]);
+        if (hash(x, Math.round(wy), 5) > 0.5) setW(x + 1, Math.round(wy), [150, 180, 100]);
       }
     });
   }
 
   // --- Soft vignette for depth ---
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const nx = (x / w - 0.5) * 2;
-      const ny = (y / h - 0.5) * 2;
+  for (let sy = 0; sy < vh; sy++) {
+    for (let x = 0; x < vw; x++) {
+      const nx = (x / vw - 0.5) * 2;
+      const ny = (sy / vh - 0.5) * 2;
       const v = Math.min(1, nx * nx * 0.5 + ny * ny * 0.5);
       if (v > 0.55) {
-        const i = (y * w + x) * 4;
+        const i = (sy * vw + x) * 4;
         const c = lerp([d[i], d[i + 1], d[i + 2]], P.vignette, (v - 0.55) * 0.5);
         d[i] = c[0];
         d[i + 1] = c[1];
@@ -382,19 +413,33 @@ const PixelPond = (props) => {
   const themeRef = useRef(props.lightTheme);
   themeRef.current = props.lightTheme;
   const sceneRef = useRef(null);
+  const worldRef = useRef({ vw: 0, vh: 0, worldH: 0 });
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
     const ctx = canvas.getContext("2d");
 
-    const resize = () => {
-      canvas.width = Math.max(90, Math.ceil(window.innerWidth / PIXEL));
-      canvas.height = Math.max(60, Math.ceil(window.innerHeight / PIXEL));
-      sceneRef.current = makeScene(canvas.width, canvas.height);
+    const measure = () => {
+      const vw = Math.max(90, Math.ceil(window.innerWidth / PIXEL));
+      const vh = Math.max(60, Math.ceil(window.innerHeight / PIXEL));
+      const worldH = Math.min(
+        1500,
+        Math.max(vh + 1, Math.ceil(document.body.scrollHeight / PIXEL))
+      );
+      // Regenerate the world only when its dimensions change.
+      const prev = worldRef.current;
+      if (vw !== canvas.width || vh !== canvas.height) {
+        canvas.width = vw;
+        canvas.height = vh;
+      }
+      if (vw !== prev.vw || worldH !== prev.worldH) {
+        sceneRef.current = makeScene(vw, worldH);
+      }
+      worldRef.current = { vw, vh, worldH };
     };
-    resize();
-    window.addEventListener("resize", resize);
+    measure();
+    window.addEventListener("resize", measure);
 
     const reducedMotion =
       window.matchMedia &&
@@ -404,19 +449,40 @@ const PixelPond = (props) => {
     let last = 0;
     let running = true;
 
+    const draw = (now) => {
+      const { vw, vh, worldH } = worldRef.current;
+      const camY = window.scrollY / PIXEL;
+      paint(ctx, vw, vh, camY, worldH, now / 1000, themeRef.current, sceneRef.current);
+    };
+
     const frame = (now) => {
       if (!running) return;
-      if (reducedMotion) {
-        paint(ctx, canvas.width, canvas.height, 3, themeRef.current, sceneRef.current);
-        return;
-      }
+      if (reducedMotion) return; // scroll handler paints still frames.
       if (now - last > 1000 / FPS) {
         last = now;
-        paint(ctx, canvas.width, canvas.height, now / 1000, themeRef.current, sceneRef.current);
+        // Re-measure cheaply in case content height changed.
+        measure();
+        draw(now);
       }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
+
+    // Re-measure + repaint while scrolling (also drives reduced-motion).
+    let scrollTick = false;
+    const onScroll = () => {
+      if (scrollTick) return;
+      scrollTick = true;
+      requestAnimationFrame(() => {
+        scrollTick = false;
+        measure();
+        if (reducedMotion || !running) {
+          const { vw, vh, worldH } = worldRef.current;
+          paint(ctx, vw, vh, window.scrollY / PIXEL, worldH, 3, themeRef.current, sceneRef.current);
+        }
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     const onVisibility = () => {
       if (document.hidden) {
@@ -433,7 +499,8 @@ const PixelPond = (props) => {
     return () => {
       running = false;
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
@@ -442,7 +509,8 @@ const PixelPond = (props) => {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas && canvas.width > 0 && sceneRef.current) {
-      paint(canvas.getContext("2d"), canvas.width, canvas.height, 3, props.lightTheme, sceneRef.current);
+      const { vw, vh, worldH } = worldRef.current;
+      paint(ctxSafe(canvas), vw, vh, window.scrollY / PIXEL, worldH, 3, props.lightTheme, sceneRef.current);
     }
   }, [props.lightTheme]);
 
@@ -470,5 +538,9 @@ const PixelPond = (props) => {
     </div>
   );
 };
+
+function ctxSafe(canvas) {
+  return canvas.getContext("2d");
+}
 
 export default PixelPond;
