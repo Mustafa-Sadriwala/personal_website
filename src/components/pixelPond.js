@@ -99,6 +99,110 @@ const NIGHT = {
   vignette: [2, 10, 16],
 };
 
+// Koi template traced from a reference sprite (head at top, 16x29).
+// "." is transparent; W white, R orange-red patches, o/w fin shading.
+const KOI_SPRITE = [
+  "....WWW.........",
+  "...WWRWW........",
+  "...WRRRWW.......",
+  "...WRRRWWW......",
+  "...RRRRWWW......",
+  "...RRRRWWW......",
+  "...WRRRWWRo.....",
+  "..oWRRRWRRoo....",
+  ".ooWWRRRRWwoo...",
+  "oowWWWRRRW.wo...",
+  "ow.WWWWRWW..w...",
+  "w...WWWWW.......",
+  "....WWWRW.......",
+  "....WWRRW.......",
+  ".....WRRWo......",
+  "....oWWRWoo.....",
+  "...ooWWWWo......",
+  "....ooRWW.......",
+  "......RWW.......",
+  ".......WWW......",
+  ".......RWW......",
+  "........WRW.....",
+  ".........WRW....",
+  "..........WWW...",
+  "...........WWW..",
+  "...........WWWW.",
+  "...........WWWWW",
+  "...........WW.W.",
+  "............W...",
+];
+
+const KOI_PAL = {
+  W: [224, 214, 210],
+  R: [227, 67, 20],
+  o: [161, 136, 127],
+  w: [145, 122, 114],
+};
+
+// Same template geometry, different patterns — every fish shares the
+// template's size and quality.
+const FISH_PALS = {
+  koi: KOI_PAL,
+  gold: {
+    W: [243, 178, 98],
+    R: [226, 118, 52],
+    o: [205, 150, 88],
+    w: [178, 128, 72],
+  },
+  platinum: {
+    W: [246, 245, 239],
+    R: [238, 232, 222],
+    o: [222, 216, 206],
+    w: [200, 194, 184],
+  },
+  shadow: {
+    W: [52, 90, 98],
+    R: [42, 78, 88],
+    o: [38, 72, 82],
+    w: [34, 66, 76],
+  },
+};
+
+// Rotate the head-up template so it can face any cardinal direction.
+// Each sprite becomes a pixel list: s = distance behind head (length
+// axis), b = sideways offset from the spine.
+function rotateSprite(grid, facing) {
+  const H = grid.length;
+  const W = grid[0].length;
+  const at = (r, c) => (grid[r] && grid[r][c]) || ".";
+  const pixels = [];
+  const push = (s, b, ch) => {
+    if (ch !== ".") pixels.push({ s, b, ch });
+  };
+  if (facing === "E") {
+    for (let c = 0; c < W; c++) {
+      for (let r = 0; r < H; r++) push(r, c - (W - 1) / 2, at(r, c));
+    }
+  } else if (facing === "W") {
+    for (let c = 0; c < W; c++) {
+      for (let r = 0; r < H; r++) push(r, (W - 1) / 2 - c, at(r, c));
+    }
+  } else if (facing === "N") {
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) push(r, c - (W - 1) / 2, at(r, c));
+    }
+  } else {
+    // S: template flipped head-down.
+    for (let r = 0; r < H; r++) {
+      for (let c = 0; c < W; c++) push(H - 1 - r, (W - 1) / 2 - c, at(r, c));
+    }
+  }
+  return { pixels, len: H };
+}
+
+const SWIM_SPRITES = {
+  E: rotateSprite(KOI_SPRITE, "E"),
+  W: rotateSprite(KOI_SPRITE, "W"),
+  N: rotateSprite(KOI_SPRITE, "N"),
+  S: rotateSprite(KOI_SPRITE, "S"),
+};
+
 // Randomly generate the pond world. All positions are in world cells;
 // the camera shows a viewport-sized window that travels as you scroll.
 function makeScene(w, worldH) {
@@ -142,18 +246,22 @@ function makeScene(w, worldH) {
     });
   }
 
-  const fishTypes = ["koi", "koi", "gold", "koi", "shadow", "gold", "koi"];
-  const fishCount = Math.min(28, Math.max(6, Math.round(worldH / 16)));
+  const fishTypes = ["koi", "gold", "koi", "platinum", "shadow", "koi", "gold"];
+  const fishCount = Math.min(20, Math.max(5, Math.round(worldH / 22)));
   for (let i = 0; i < fishCount; i++) {
+    // Faster fish beat their tails faster, like real cruisers.
+    const pace = 0.8 + rand() * 0.5;
     scene.fishes.push({
       x0: rand() * w,
       y: spread(i, fishCount, rand()),
       dir: rand() > 0.5 ? 1 : -1,
-      speed: (w / 22) * (0.7 + rand() * 0.9),
-      size: 4 + Math.floor(rand() * 4),
+      speed: (w / 26) * pace,
+      freq: 2 * Math.PI * (0.35 + 0.5 * pace),
       type: fishTypes[i % fishTypes.length],
       phase: rand() * Math.PI * 2,
-      seed: i * 131 + 7,
+      bobAmp: 1 + rand() * 2,
+      bobFreq: 0.5 + rand() * 0.5,
+      bobPhase: rand() * Math.PI * 2,
     });
   }
 
@@ -266,89 +374,41 @@ function renderDynamic(dyn, w, worldH, camY, vh, t, lightTheme, scene) {
     }
   });
 
-  // --- Fish / koi with soft bed shadows ---
+  // --- Fish: steady travel bank to bank. The body flows with a
+  // subcarangiform wave: bending travels head to tail, growing toward
+  // the tail while the head stays nearly steady.
   scene.fishes.forEach((f) => {
-    if (!visible(f.y, f.size + 6)) return;
-    const margin = f.size + 6;
+    const spr = f.dir === 1 ? SWIM_SPRITES.E : SWIM_SPRITES.W;
+    const L = spr.len;
+    // Wrap margin clears the whole body, so fish exit fully before
+    // re-entering on the far bank — no visible popping.
+    const margin = L + 8;
     const span = w + margin * 2;
     let cx = (f.x0 + f.dir * t * f.speed + margin) % span;
     if (cx < 0) cx += span;
-    cx = Math.round(cx - margin);
-    const cy = Math.round(f.y + Math.sin(t * 1.4 + f.phase));
-    const rx = f.size;
-    const ry = Math.max(2, Math.round(f.size * 0.55));
-    const x0 = Math.max(0, cx - rx - 7);
-    const x1 = Math.min(w - 1, cx + rx + 2);
-    const y0 = Math.max(0, cy - ry - 4);
-    const y1 = Math.min(worldH - 1, cy + ry + 4);
-    // Shadow on the bed, offset down-right.
-    ctx.fillStyle = sub(lightTheme ? [105, 140, 130] : [4, 14, 22]);
-    for (let y = y0; y <= y1; y++) {
-      for (let x = x0; x <= x1; x++) {
-        const dx = (x - 1 - cx) * f.dir;
-        const dy = y - 2 - cy;
-        if ((dx / rx) * (dx / rx) + (dy / ry) * (dy / ry) <= 1) {
-          ctx.fillRect(x, y, 1, 1);
-        }
-      }
-    }
-    for (let y = y0; y <= y1; y++) {
-      for (let x = x0; x <= x1; x++) {
-        const dx = (x - cx) * f.dir;
-        const dy = y - cy;
-        const inBody = (dx / rx) * (dx / rx) + (dy / ry) * (dy / ry) <= 1;
-        const wag = Math.round(Math.sin(t * 7 + f.phase) * 1.5);
-        // Flowing fan tail: two lobes that widen then fork.
-        const tailX = -dx - rx + 1;
-        const tailWag = Math.round(wag * (tailX / 6));
-        const fork = tailX >= 4 && Math.abs(dy - tailWag) <= 1 ? 1 : 0;
-        const inTail =
-          !inBody &&
-          tailX >= 1 &&
-          tailX <= 6 &&
-          Math.abs(dy - tailWag) <= Math.min(tailX * 0.75, 3) &&
-          !fork;
-        // Pectoral fins sticking out sideways.
-        const inFin =
-          !inBody && !inTail && Math.abs(dx - Math.round(rx * 0.3)) <= 1 && Math.abs(dy) === ry + 1;
-        // Dorsal fin ridge along the back.
-        const inDorsal =
-          !inBody && !inTail && !inFin && dy === -ry - 1 && Math.abs(dx) <= Math.round(rx * 0.5);
-        // Whisker barbels at the snout.
-        const inBarbel =
-          !inBody &&
-          !inTail &&
-          !inFin &&
-          !inDorsal &&
-          dx >= rx + 1 &&
-          dx <= rx + 2 &&
-          Math.abs(dy - 1) <= 1;
-        if (!inBody && !inTail && !inFin && !inDorsal && !inBarbel) continue;
-        let c;
-        if (f.type === "koi") {
-          // Big coherent sanke patches: white base, orange markings, black sumi accents.
-          const patch = hash(Math.round(dx * 1.6 + f.seed), Math.round(dy * 1.6), f.seed);
-          c = patch > 0.45 ? [240, 242, 236] : [228, 108, 42];
-          if (inBody && patch < 0.16 && Math.abs(dy) <= ry - 1) c = [48, 52, 54];
-          if (inTail) c = patch > 0.5 ? [240, 236, 224] : [234, 150, 88];
-          if (inFin || inDorsal) c = [238, 226, 206];
-          if (inBarbel) c = [250, 246, 236];
-        } else if (f.type === "gold") {
-          c = dy >= 0 ? [244, 170, 96] : [226, 118, 52];
-          if (inTail || inFin || inDorsal) c = [226, 118, 52];
-        } else {
-          c = lightTheme ? [44, 82, 90] : [10, 26, 34];
-        }
-        // Eye with a white glint.
-        if (f.type !== "shadow") {
-          const eyeX = rx - 2;
-          if (inBody && dx === eyeX && dy === -1) c = [18, 18, 18];
-          if (inBody && dx === eyeX && dy === -2) c = [250, 250, 250];
-        }
-        if (!lightTheme && f.type !== "shadow") c = shade(c, 0.55);
-        ctx.fillStyle = sub(c);
-        ctx.fillRect(x, y, 1, 1);
-      }
+    cx -= margin;
+    const cy = f.y + Math.sin(t * f.bobFreq + f.bobPhase) * f.bobAmp;
+    if (!visible(cy, L / 2 + 6)) return;
+    if (cx < -margin || cx > w + margin) return;
+    const pal = FISH_PALS[f.type];
+    const shadowStyle = sub(lightTheme ? [105, 140, 130] : [4, 14, 22]);
+    const beat = t * f.freq + f.phase;
+    const headX = cx + f.dir * (L / 2);
+    for (let i = 0; i < spr.pixels.length; i++) {
+      const p = spr.pixels[i];
+      const sFrac = p.s / L;
+      const wave =
+        2.1 * Math.pow(sFrac, 1.4) * Math.sin(beat - 2.4 * sFrac) +
+        0.35 * Math.sin(beat - 0.6) * (1 - sFrac);
+      const x = Math.round(headX - f.dir * p.s);
+      const y = Math.round(cy + wave + p.b);
+      if (x < 0 || x >= w - 1 || y < 0 || y >= worldH - 2) continue;
+      ctx.fillStyle = shadowStyle;
+      ctx.fillRect(x + 1, y + 2, 1, 1);
+      let c = pal[p.ch];
+      if (!lightTheme) c = shade(c, 0.5);
+      ctx.fillStyle = sub(c);
+      ctx.fillRect(x, y, 1, 1);
     }
   });
 
