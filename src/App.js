@@ -9,7 +9,7 @@ import "react-typist/dist/Typist.css";
 import Header from "./components/header";
 import NavBar from "./components/navBar";
 import About from "./components/about";
-import PixelOcean from "./components/pixelOcean";
+import PixelPond from "./components/pixelPond";
 import Work from "./components/work";
 import Projects from "./components/projects";
 import Footer from "./components/footer";
@@ -89,7 +89,7 @@ function App() {
   });
   return (
     <BaseProvider theme={theme === THEME.light ? lightTheme : darkTheme}>
-      <PixelOcean lightTheme={theme === THEME.light} />
+      <PixelPond lightTheme={theme === THEME.light} />
       <BackgroundStyles>
         <Layer></Layer>
         <Layer>
