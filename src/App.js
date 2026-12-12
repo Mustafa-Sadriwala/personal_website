@@ -9,7 +9,7 @@ import "react-typist/dist/Typist.css";
 import Header from "./components/header";
 import NavBar from "./components/navBar";
 import About from "./components/about";
-import Blobs from "./components/blobs";
+import PixelOcean from "./components/pixelOcean";
 import Work from "./components/work";
 import Projects from "./components/projects";
 import Footer from "./components/footer";
@@ -89,7 +89,7 @@ function App() {
   });
   return (
     <BaseProvider theme={theme === THEME.light ? lightTheme : darkTheme}>
-      <Blobs lightTheme={theme === THEME.light} />
+      <PixelOcean lightTheme={theme === THEME.light} />
       <BackgroundStyles>
         <Layer></Layer>
         <Layer>
@@ -99,7 +99,7 @@ function App() {
               let nextToggle = toggle;
               nextToggle = e.currentTarget.checked;
               setToggle(nextToggle);
-              setTheme(theme === THEME.light);
+              setTheme(theme === THEME.light ? THEME.dark : THEME.light);
             }}
             lightTheme={theme === THEME.light}
             themeName={theme === THEME.light ? "dark mode" : "light mode"}
