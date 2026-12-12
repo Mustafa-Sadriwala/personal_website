@@ -394,21 +394,28 @@ function renderDynamic(dyn, w, worldH, camY, vh, t, lightTheme, scene) {
     const shadowStyle = sub(lightTheme ? [105, 140, 130] : [4, 14, 22]);
     const beat = t * f.freq + f.phase;
     const headX = cx + f.dir * (L / 2);
-    for (let i = 0; i < spr.pixels.length; i++) {
-      const p = spr.pixels[i];
-      const sFrac = p.s / L;
-      const wave =
-        2.1 * Math.pow(sFrac, 1.4) * Math.sin(beat - 2.4 * sFrac) +
-        0.35 * Math.sin(beat - 0.6) * (1 - sFrac);
-      const x = Math.round(headX - f.dir * p.s);
-      const y = Math.round(cy + wave + p.b);
-      if (x < 0 || x >= w - 1 || y < 0 || y >= worldH - 2) continue;
-      ctx.fillStyle = shadowStyle;
-      ctx.fillRect(x + 1, y + 2, 1, 1);
-      let c = pal[p.ch];
-      if (!lightTheme) c = shade(c, 0.5);
-      ctx.fillStyle = sub(c);
-      ctx.fillRect(x, y, 1, 1);
+    // Two passes: every shadow lands on the bed first, then bodies paint
+    // over — a single interleaved pass lets shadows cover the fish.
+    for (let pass = 0; pass < 2; pass++) {
+      if (pass === 0) ctx.fillStyle = shadowStyle;
+      for (let i = 0; i < spr.pixels.length; i++) {
+        const p = spr.pixels[i];
+        const sFrac = p.s / L;
+        const wave =
+          2.1 * Math.pow(sFrac, 1.4) * Math.sin(beat - 2.4 * sFrac) +
+          0.35 * Math.sin(beat - 0.6) * (1 - sFrac);
+        const x = Math.round(headX - f.dir * p.s);
+        const y = Math.round(cy + wave + p.b);
+        if (x < 0 || x >= w - 1 || y < 0 || y >= worldH - 2) continue;
+        if (pass === 0) {
+          ctx.fillRect(x + 1, y + 2, 1, 1);
+        } else {
+          let c = pal[p.ch];
+          if (!lightTheme) c = shade(c, 0.5);
+          ctx.fillStyle = sub(c);
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
     }
   });
 
