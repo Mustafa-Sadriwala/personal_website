@@ -40,42 +40,43 @@ const THEME = {
   dark: "dark",
 };
 
-// Pond-matched aqua ramp: pale seafoam surfaces in light mode, deep
-// teal surfaces in dark mode. accent50/accent600 double as inverse
-// text colors, so the ends must stay light/dark respectively.
+// Pond-vegetation ramp: lily-pad greens for surfaces, so the UI reads
+// as an accent against the aqua water instead of blending into it.
+// accent50/accent600 double as inverse text colors, so the ends must
+// stay light/dark respectively. Buttons use reed browns.
 
 const primitives = {
-  accent: "#DFF3EE",
-  accent50: "#C9E9E2",
-  accent100: "#A5D9CE",
-  accent200: "#7CC6B8",
-  accent300: "#52B2A2",
-  accent400: "#38958A",
-  accent500: "#2A736B",
-  accent600: "#1F5650",
-  accent700: "#133936",
+  accent: "#E3EDDA",
+  accent50: "#D3E4C6",
+  accent100: "#B3D2A1",
+  accent200: "#8FBC7C",
+  accent300: "#6AA058",
+  accent400: "#4A7F3E",
+  accent500: "#38632F",
+  accent600: "#2A4D26",
+  accent700: "#1B331A",
 };
 
 const lightTheme = createTheme(primitives, {
   colors: {
     // buttonPrimaryFill: primitives.accent,
     // buttonPrimaryHover: primitives.accent,
-    buttonSecondaryFill: primitives.accent50,
-    buttonSecondaryHover: primitives.accent100,
-    buttonSecondaryActive: primitives.accent300,
+    buttonSecondaryFill: "#D9C29C",
+    buttonSecondaryHover: "#C7A878",
+    buttonSecondaryActive: "#A9885C",
 
-    buttonTertiaryHover: primitives.accent50,
-    buttonTertiaryActive: primitives.accent100,
+    buttonTertiaryHover: "#E6D6B8",
+    buttonTertiaryActive: "#D9C29C",
   },
 });
 const darkTheme = createDarkTheme(primitives, {
   colors: {
-    buttonSecondaryFill: primitives.accent700,
-    buttonSecondaryHover: primitives.accent600,
-    buttonSecondaryActive: primitives.accent400,
+    buttonSecondaryFill: "#5C4B34",
+    buttonSecondaryHover: "#4A3B29",
+    buttonSecondaryActive: "#6E5C40",
 
-    buttonTertiaryHover: primitives.accent600,
-    buttonTertiaryActive: primitives.accent500,
+    buttonTertiaryHover: "#5C4B34",
+    buttonTertiaryActive: "#4A3B29",
   },
 });
 
