@@ -28,7 +28,7 @@ export default function FixedButtons(props) {
         style={{
           width: "100%",
           position: "absolute",
-          top: "calc(100vh - 120px)",
+          top: "calc(100% - 110px)",
         }}
       >
         <div

@@ -35,15 +35,24 @@ function Header(props) {
     : `0 0 14px rgba(0, 0, 0, 0.9)`;
   return (
     <React.Fragment>
-      <div className={css({ height: "100vh", width: "100%", zIndex: 5 })}>
-        <div className={css({ paddingTop: "125px" })}>
+      <div
+        className={css({
+          minHeight: "100vh",
+          width: "100%",
+          zIndex: 5,
+          position: "relative",
+          paddingBottom: "140px",
+          boxSizing: "border-box",
+        })}
+      >
+        <div className={css({ paddingTop: "110px" })}>
           <Grid gridGaps={[0, 0, 0]} gridGutters={[8, 16, 32]}>
             <Cell span={[3, 6, 8]}>
               <Cell span={[3, 6, 8]}>
                 <Paragraph1
                   className={headerStyles}
                   style={{
-                    paddingBottom: "4vw",
+                    paddingBottom: "3vw",
                     paddingLeft: "1vw",
                     fontSize: "min(4.5vw, 38px)",
                     fontWeight: 700,
@@ -78,7 +87,7 @@ function Header(props) {
                       style={{
                         fontSize: "15vw",
                         minHeight: "1.1em",
-                        paddingTop: "4vw",
+                        paddingTop: "3vw",
                         color: stickerColor,
                         textShadow: stickerShadow,
                       }}
