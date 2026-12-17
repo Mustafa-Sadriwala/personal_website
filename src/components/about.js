@@ -62,22 +62,23 @@ function About(props) {
         <Grid gridGutters={[8, 16, 32]} align={ALIGNMENT.start}>
           <Cell span={[4, 4, 6]} order={[1, 0, 0]}>
             <Paragraph1>
-              I'm a fast-learning, honors computer science senior at the
-              University of Texas at Dallas with an affinity for software
-              development, writing, and painting. For a brief explanation of
-              recursion check out my personal website&nbsp;
+              I'm a Senior Software Engineer at Meta in Brooklyn, New York,
+              where I build product for Instagram Trust & Safety — including
+              Supervision and Teen Accounts features that help keep teens
+              safe. I graduated from UT Dallas in 2021 with a B.S. in
+              Computer Science (4.0, Collegium V and CS&#178; honors). For
+              a brief explanation of recursion check out my personal
+              website&nbsp;
               <StyledLink href="https://mustafa-sadriwala.github.io/personal_website/">
                 here!
               </StyledLink>
             </Paragraph1>
             <Paragraph1>
-              Since being at UTD I've worked with an AI security start-up
-              creating an Android application, interned at JP Morgan & Chase and
-              Facebook, and helped to foster and grow the Computer Science
-              community through the student chapter of the&nbsp;
-              <StyledLink href="https://www.acmutd.co/" target="_blank">
-                ACM at UTD.
-              </StyledLink>
+              Day to day I work across Python, Hack, React, and JavaScript,
+              leading projects from early ideation through global launch.
+              Outside of Meta, I'm a founding engineer at Lumen Solar,
+              building software to speed up residential solar adoption —
+              and I still make time for writing and painting.
             </Paragraph1>
           </Cell>
           <Cell skip={[2, 1, 2]} span={[2, 3, 4]}>

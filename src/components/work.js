@@ -12,7 +12,7 @@ import WorkCard from "./workCard";
 
 function Work(props) {
   //const [technologies, setTechnologies] = useState([]);
-  const [menuItemChosen, setMenuItemChosen] = useState("JPMorgan Chase");
+  const [menuItemChosen, setMenuItemChosen] = useState("Meta");
   const [_, theme] = useStyletron();
 
   const accentColor = props.lightTheme
