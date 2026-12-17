@@ -72,7 +72,8 @@ function Header(props) {
                       className={headerStyles}
                       style={{
                         fontSize: "15vw",
-                        minHeight: "1.1em",
+                        lineHeight: 1,
+                        minHeight: "1em",
                         paddingBotom: "5vw",
                         color: stickerColor,
                         textShadow: stickerShadow,
@@ -86,8 +87,9 @@ function Header(props) {
                     <Heading
                       style={{
                         fontSize: "15vw",
-                        minHeight: "1.1em",
-                        paddingTop: "3vw",
+                        lineHeight: 1,
+                        minHeight: "1em",
+                        paddingTop: "0.5vw",
                         color: stickerColor,
                         textShadow: stickerShadow,
                       }}
@@ -101,7 +103,8 @@ function Header(props) {
                     <Paragraph1
                       style={{
                         fontSize: "min(5vw, 67px)",
-                        paddingTop: "20px",
+                        lineHeight: 1.1,
+                        paddingTop: "12px",
                         paddingLeft: 0,
                         textShadow: glowShadow,
                       }}
@@ -114,18 +117,14 @@ function Header(props) {
                   <Cell span={[3, 6, 8]}>
                     <Paragraph1
                       style={{
-                        fontFamily:
-                          '"Seatren", "Baloo 2", sans-serif',
-                        fontWeight: 800,
-                        fontSize: "min(4.2vw, 40px)",
-                        paddingTop: "24px",
+                        fontSize: "min(3.4vw, 30px)",
+                        lineHeight: 1.2,
+                        fontWeight: 600,
+                        paddingTop: "12px",
                         paddingLeft: 0,
                         display: "inline-block",
                         color: stickerColor,
-                        transform: "rotate(-1deg)",
-                        textShadow: props.lightTheme
-                          ? `-1px 0 0 ${halo}, 1px 0 0 ${halo}, 0 -1px 0 ${halo}, 0 1px 0 ${halo}, 0.04em 0.04em 0 #4A7F3E`
-                          : `-1px 0 0 ${halo}, 1px 0 0 ${halo}, 0 -1px 0 ${halo}, 0 1px 0 ${halo}, 0.04em 0.04em 0 #000`,
+                        textShadow: glowShadow,
                       }}
                       className={headerStyles}
                     >
