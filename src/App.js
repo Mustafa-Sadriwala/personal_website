@@ -9,6 +9,7 @@ import "react-typist/dist/Typist.css";
 import Header from "./components/header";
 import NavBar from "./components/navBar";
 import About from "./components/about";
+import PaperCard from "./components/paperCard";
 import PixelPond from "./components/pixelPond";
 import Work from "./components/work";
 import Projects from "./components/projects";
@@ -57,12 +58,14 @@ const primitives = {
   accent700: "#1B331A",
 };
 
-const HAND_FONT = '"Caveat", "Segoe Print", "Comic Sans MS", cursive';
+const DISPLAY_FONT = '"Seatren", "Baloo 2", "Fredoka", sans-serif';
 const BODY_FONT =
-  '"Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Helvetica Neue", sans-serif';
+  '"DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Helvetica Neue", sans-serif';
 
-// Hand-drawn style: handwritten display font for headings, highly
-// legible rounded sans for body copy (never handwriting in paragraphs).
+// Type system: Seatren (licensed) owns the hero name and section titles,
+// DM Sans Bold handles small card headers, DM Sans Regular/Medium takes
+// body, labels, and UI. Baloo 2 ExtraBold stands in for Seatren until
+// the licensed files land in public/fonts/.
 const handTypography = {};
 [
   "DisplayLarge",
@@ -71,10 +74,11 @@ const handTypography = {};
   "DisplayXSmall",
   "HeadingLarge",
   "HeadingMedium",
-  "HeadingSmall",
-  "HeadingXSmall",
 ].forEach((key) => {
-  handTypography[key] = { fontFamily: HAND_FONT, fontWeight: 700 };
+  handTypography[key] = { fontFamily: DISPLAY_FONT, fontWeight: 800 };
+});
+["HeadingSmall", "HeadingXSmall"].forEach((key) => {
+  handTypography[key] = { fontFamily: BODY_FONT, fontWeight: 700 };
 });
 [
   "LabelLarge",
@@ -148,13 +152,19 @@ function App() {
           <Header lightTheme={theme === THEME.light} />
         </Centered>
         <Centered id="about">
-          <About lightTheme={theme === THEME.light} />
+          <PaperCard lightTheme={theme === THEME.light} tilt="-0.6deg">
+            <About lightTheme={theme === THEME.light} />
+          </PaperCard>
         </Centered>
         <Centered id="work">
-          <Work lightTheme={theme === THEME.light} />
+          <PaperCard lightTheme={theme === THEME.light} tilt="0.5deg">
+            <Work lightTheme={theme === THEME.light} />
+          </PaperCard>
         </Centered>
         <Centered id="projects">
-          <Projects lightTheme={theme === THEME.light} />
+          <PaperCard lightTheme={theme === THEME.light} tilt="-0.4deg">
+            <Projects lightTheme={theme === THEME.light} />
+          </PaperCard>
         </Centered>
         <CenteredFooter>
           <Footer lightTheme={theme === THEME.light}/>

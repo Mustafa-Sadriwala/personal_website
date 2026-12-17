@@ -19,6 +19,20 @@ function Header(props) {
     paddingTop: 0,
     paddingBottom: 0,
   });
+  // Sticker treatment: a light halo plus a hard offset shadow keeps the
+  // display name legible over any frame of the animated pond.
+  const halo = props.lightTheme ? "#FDFBF3" : "#0A1A12";
+  const stickerShadow = props.lightTheme
+    ? `0.05em 0.05em 0 #4A7F3E, ` +
+      `-0.018em 0 0 ${halo}, 0.018em 0 0 ${halo}, 0 -0.018em 0 ${halo}, 0 0.018em 0 ${halo}, ` +
+      `-0.013em -0.013em 0 ${halo}, 0.013em -0.013em 0 ${halo}, -0.013em 0.013em 0 ${halo}, 0.013em 0.013em 0 ${halo}`
+    : `0.05em 0.05em 0 #000, ` +
+      `-0.018em 0 0 ${halo}, 0.018em 0 0 ${halo}, 0 -0.018em 0 ${halo}, 0 0.018em 0 ${halo}, ` +
+      `-0.013em -0.013em 0 ${halo}, 0.013em -0.013em 0 ${halo}, -0.013em 0.013em 0 ${halo}, 0.013em 0.013em 0 ${halo}`;
+  const stickerColor = props.lightTheme ? "#1B331A" : "#FDFBF3";
+  const glowShadow = props.lightTheme
+    ? `0 0 14px ${halo}, 0 0 4px ${halo}`
+    : `0 0 14px rgba(0, 0, 0, 0.9)`;
   return (
     <React.Fragment>
       <div className={css({ height: "100vh", width: "100%", zIndex: 5 })}>
@@ -28,7 +42,11 @@ function Header(props) {
               <Cell span={[3, 6, 8]}>
                 <Paragraph1
                   className={headerStyles}
-                  style={{ paddingBottom: "4vw", paddingLeft: "1vw" }}
+                  style={{
+                    paddingBottom: "4vw",
+                    paddingLeft: "1vw",
+                    textShadow: glowShadow,
+                  }}
                 >
                   Hi, my name is..
                 </Paragraph1>
@@ -38,7 +56,12 @@ function Header(props) {
                   <Cell span={[3, 6, 8]}>
                     <Heading
                       className={headerStyles}
-                      style={{ fontSize: "15vw", paddingBotom: "5vw" }}
+                      style={{
+                        fontSize: "15vw",
+                        paddingBotom: "5vw",
+                        color: stickerColor,
+                        textShadow: stickerShadow,
+                      }}
                     >
                       Mustafa
                     </Heading>
@@ -46,7 +69,12 @@ function Header(props) {
                   <Typist.Delay ms={200} />
                   <Cell span={[3, 6, 8]}>
                     <Heading
-                      style={{ fontSize: "15vw", paddingTop: "4vw" }}
+                      style={{
+                        fontSize: "15vw",
+                        paddingTop: "4vw",
+                        color: stickerColor,
+                        textShadow: stickerShadow,
+                      }}
                       className={headerStyles}
                     >
                       Sadriwala
@@ -59,6 +87,7 @@ function Header(props) {
                         fontSize: "min(5vw, 67px)",
                         paddingTop: "20px",
                         paddingLeft: 0,
+                        textShadow: glowShadow,
                       }}
                       className={headerStyles}
                     >
@@ -74,7 +103,19 @@ function Header(props) {
                 of recursion check out my personal website&nbsp;
                 <StyledLink href="https://mustafa-sadriwala.github.io/personal_website/">here!</StyledLink>
               </Paragraph1> */}
-                <Paragraph1 style={{ paddingLeft: "1vw" }}>
+                <Paragraph1
+                  style={{
+                    paddingLeft: "1vw",
+                    display: "inline-block",
+                    backgroundColor: props.lightTheme
+                      ? "rgba(217, 194, 156, 0.9)"
+                      : "rgba(92, 75, 52, 0.9)",
+                    color: props.lightTheme ? "#1B331A" : "#FDFBF3",
+                    padding: "6px 18px",
+                    transform: "rotate(-1deg)",
+                    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)",
+                  }}
+                >
                   I want to help create the future.
                 </Paragraph1>
               </Cell>

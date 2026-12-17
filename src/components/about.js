@@ -47,9 +47,9 @@ function About(props) {
   });
 
   const caption = css({
-    fontFamily: '"Caveat", "Segoe Print", cursive',
-    fontWeight: 600,
-    fontSize: "28px",
+    fontFamily: '"Seatren", "Baloo 2", sans-serif',
+    fontWeight: 800,
+    fontSize: "30px",
     lineHeight: 1.2,
     textAlign: "center",
     color: "#1B331A",
