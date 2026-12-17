@@ -39,7 +39,9 @@ function Work(props) {
           width: "100%",
         }}
       >
-        <SectionTitle gridGaps={18}>Work Experience</SectionTitle>
+        <SectionTitle gridGaps={18} lightTheme={props.lightTheme}>
+          Work Experience
+        </SectionTitle>
         <Grid gridMargins={[25, 50, 100]}>
           <Cell span={[4, 2, 4]}>
             <StatefulMenu

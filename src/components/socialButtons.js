@@ -18,7 +18,7 @@ function ButtonWrapper(props) {
 export default function FixedButtons(props) {
   const IconWrapper = styled("div", () => {
     return {
-      fill: props.lightTheme ? "#000" : "#fff",
+      fill: props.lightTheme ? "#FDFBF3" : "#1B331A",
     };
   });
 
