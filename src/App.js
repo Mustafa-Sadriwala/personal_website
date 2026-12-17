@@ -57,7 +57,42 @@ const primitives = {
   accent700: "#1B331A",
 };
 
+const HAND_FONT = '"Caveat", "Segoe Print", "Comic Sans MS", cursive';
+const BODY_FONT =
+  '"Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Helvetica Neue", sans-serif';
+
+// Hand-drawn style: handwritten display font for headings, highly
+// legible rounded sans for body copy (never handwriting in paragraphs).
+const handTypography = {};
+[
+  "DisplayLarge",
+  "DisplayMedium",
+  "DisplaySmall",
+  "DisplayXSmall",
+  "HeadingLarge",
+  "HeadingMedium",
+  "HeadingSmall",
+  "HeadingXSmall",
+].forEach((key) => {
+  handTypography[key] = { fontFamily: HAND_FONT, fontWeight: 700 };
+});
+[
+  "LabelLarge",
+  "LabelMedium",
+  "LabelSmall",
+  "LabelXSmall",
+  "ParagraphLarge",
+  "ParagraphMedium",
+  "ParagraphSmall",
+  "ParagraphXSmall",
+].forEach((key) => {
+  handTypography[key] = { fontFamily: BODY_FONT };
+});
+handTypography.ParagraphLarge = { fontFamily: BODY_FONT, lineHeight: 1.7 };
+handTypography.ParagraphMedium = { fontFamily: BODY_FONT, lineHeight: 1.7 };
+
 const lightTheme = createTheme(primitives, {
+  typography: handTypography,
   colors: {
     // buttonPrimaryFill: primitives.accent,
     // buttonPrimaryHover: primitives.accent,
@@ -70,6 +105,7 @@ const lightTheme = createTheme(primitives, {
   },
 });
 const darkTheme = createDarkTheme(primitives, {
+  typography: handTypography,
   colors: {
     buttonSecondaryFill: "#5C4B34",
     buttonSecondaryHover: "#4A3B29",

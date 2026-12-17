@@ -22,7 +22,7 @@ function About(props) {
     height: "99.5%",
     width: "100%",
     opacity: 0.5,
-    borderRadius: "10px",
+    borderRadius: "2px",
     transition: ".5s ease",
     backgroundColor: accentColor,
     ":hover": {
@@ -32,29 +32,32 @@ function About(props) {
 
   const overlayOuter = css({
     position: "relative",
+  });
+
+  const polaroid = css({
+    backgroundColor: "#FDFDF6",
+    padding: "12px 12px 14px",
+    borderRadius: "4px",
+    boxShadow: "0 6px 18px rgba(0, 0, 0, 0.25)",
+    transform: "rotate(-2deg)",
+    transition: "transform ease .2s",
     ":hover": {
-      "::before": {
-        transform: "translate(10px, 8px)",
-      },
+      transform: "rotate(0deg)",
     },
-    "::before": {
-      content: '""',
-      position: "absolute",
-      top: 0,
-      left: 0,
-      width: "100%",
-      height: "100%",
-      zIndex: -1,
-      boxSizing: "border-box",
-      border: "5px solid " + accentColor,
-      transform: "translate(20px, 18px)",
-      transition: "transform ease .2s",
-      borderRadius: "10px",
-    },
+  });
+
+  const caption = css({
+    fontFamily: '"Caveat", "Segoe Print", cursive',
+    fontWeight: 600,
+    fontSize: "28px",
+    lineHeight: 1.2,
+    textAlign: "center",
+    color: "#1B331A",
+    paddingTop: "10px",
   });
   return (
     <React.Fragment>
-      <div style={{ zIndex: 5, paddingRight: "5vw", maxHeight: "60vh", marginBottom: '10vh' }}>
+      <div style={{ zIndex: 5, paddingRight: "5vw", marginBottom: '10vh' }}>
         <SectionTitle>About Me</SectionTitle>
         <Grid gridGutters={[8, 16, 32]} align={ALIGNMENT.start}>
           <Cell span={[4, 4, 6]} order={[1, 0, 0]}>
@@ -63,7 +66,9 @@ function About(props) {
               University of Texas at Dallas with an affinity for software
               development, writing, and painting. For a brief explanation of
               recursion check out my personal website&nbsp;
-              <StyledLink href="#">here!</StyledLink>
+              <StyledLink href="https://mustafa-sadriwala.github.io/personal_website/">
+                here!
+              </StyledLink>
             </Paragraph1>
             <Paragraph1>
               Since being at UTD I've worked with an AI security start-up
@@ -76,17 +81,21 @@ function About(props) {
             </Paragraph1>
           </Cell>
           <Cell skip={[2, 1, 2]} span={[2, 3, 4]}>
-            <div className={overlayOuter}>
-              <img
-                alt="Mustafa Sadriwala"
-                src={profile}
-                style={{
-                  width: "100%",
-                  objectFit: "cover",
-                  borderRadius: "10px",
-                }}
-              />
-              <div className={overlayInner} />
+            <div className={polaroid}>
+              <div className={overlayOuter}>
+                <img
+                  alt="Mustafa Sadriwala"
+                  src={profile}
+                  style={{
+                    width: "100%",
+                    objectFit: "cover",
+                    borderRadius: "2px",
+                    display: "block",
+                  }}
+                />
+                <div className={overlayInner} />
+              </div>
+              <div className={caption}>that's me!</div>
             </div>
           </Cell>
         </Grid>
