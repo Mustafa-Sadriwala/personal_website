@@ -63,6 +63,7 @@ function Header(props) {
                       className={headerStyles}
                       style={{
                         fontSize: "15vw",
+                        minHeight: "1.1em",
                         paddingBotom: "5vw",
                         color: stickerColor,
                         textShadow: stickerShadow,
@@ -76,6 +77,7 @@ function Header(props) {
                     <Heading
                       style={{
                         fontSize: "15vw",
+                        minHeight: "1.1em",
                         paddingTop: "4vw",
                         color: stickerColor,
                         textShadow: stickerShadow,
@@ -99,31 +101,30 @@ function Header(props) {
                       "Moose"
                     </Paragraph1>
                   </Cell>
+                  <Typist.Delay ms={400} />
+                  <Cell span={[3, 6, 8]}>
+                    <Paragraph1
+                      style={{
+                        fontFamily:
+                          '"Seatren", "Baloo 2", sans-serif',
+                        fontWeight: 800,
+                        fontSize: "min(4.2vw, 40px)",
+                        paddingTop: "24px",
+                        paddingLeft: 0,
+                        display: "inline-block",
+                        color: stickerColor,
+                        transform: "rotate(-1deg)",
+                        textShadow: props.lightTheme
+                          ? `-1px 0 0 ${halo}, 1px 0 0 ${halo}, 0 -1px 0 ${halo}, 0 1px 0 ${halo}, 0.04em 0.04em 0 #4A7F3E`
+                          : `-1px 0 0 ${halo}, 1px 0 0 ${halo}, 0 -1px 0 ${halo}, 0 1px 0 ${halo}, 0.04em 0.04em 0 #000`,
+                      }}
+                      className={headerStyles}
+                    >
+                      I want to help create the future.
+                    </Paragraph1>
+                  </Cell>
                 </HeadingLevel>
               </Typist>
-              <Cell span={[3, 6, 8]}>
-                {/* <Paragraph1>
-                I'm a fast-learning, honors computer science senior at the University of Texas at Dallas 
-                with an affinity for software development, writing, and painting. For a brief explanation 
-                of recursion check out my personal website&nbsp;
-                <StyledLink href="https://mustafa-sadriwala.github.io/personal_website/">here!</StyledLink>
-              </Paragraph1> */}
-                <Paragraph1
-                  style={{
-                    paddingLeft: "1vw",
-                    display: "inline-block",
-                    backgroundColor: props.lightTheme
-                      ? "rgba(217, 194, 156, 0.9)"
-                      : "rgba(92, 75, 52, 0.9)",
-                    color: props.lightTheme ? "#1B331A" : "#FDFBF3",
-                    padding: "6px 18px",
-                    transform: "rotate(-1deg)",
-                    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)",
-                  }}
-                >
-                  I want to help create the future.
-                </Paragraph1>
-              </Cell>
             </Cell>
           </Grid>
         </div>
