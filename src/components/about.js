@@ -6,9 +6,12 @@ import { Paragraph1 } from "baseui/typography";
 
 import profile from "./../assets/DSC04973.jpg";
 import SectionTitle from "./sectionTitle";
+import Flipbook from "./flipbook";
+import useModal from "./useModal";
 
 function About(props) {
   const [css, theme] = useStyletron();
+  const flipbook = useModal();
   const accentColor = props.lightTheme
     ? theme.colors.accent50
     : theme.colors.accent600;
@@ -62,13 +65,11 @@ function About(props) {
         <Grid gridGutters={[8, 16, 32]} align={ALIGNMENT.start}>
           <Cell span={[4, 4, 6]} order={[1, 0, 0]}>
             <Paragraph1>
-              I'm a Senior Software Engineer at Meta in Brooklyn, New York,
-              where I build product for Instagram Trust & Safety — including
-              Supervision and Teen Accounts features that help keep teens
-              safe. I graduated from UT Dallas in 2021 with a B.S. in
-              Computer Science (4.0, Collegium V and CS&#178; honors). For
-              a brief explanation of recursion check out my personal
-              website&nbsp;
+              I'm a Staff Software Engineer at Meta in Brooklyn, New York,
+              where I build Your Algorithm for Instagram. I graduated from
+              UT Dallas in 2021 with a B.S. in Computer Science (4.0,
+              Collegium V and CS&#178; honors). For a brief explanation of
+              recursion check out my personal website&nbsp;
               <StyledLink href="https://mustafa-sadriwala.github.io/personal_website/">
                 here!
               </StyledLink>
@@ -82,7 +83,12 @@ function About(props) {
             </Paragraph1>
           </Cell>
           <Cell skip={[2, 1, 2]} span={[2, 3, 4]}>
-            <div className={polaroid}>
+            <div
+              className={polaroid}
+              onClick={flipbook.toggle}
+              style={{ cursor: "pointer" }}
+              title="psst — click for more"
+            >
               <div className={overlayOuter}>
                 <img
                   alt="Mustafa Sadriwala"
@@ -98,6 +104,11 @@ function About(props) {
               </div>
               <div className={caption}>that's me!</div>
             </div>
+            <Flipbook
+              isShowing={flipbook.isShowing}
+              hide={flipbook.toggle}
+              lightTheme={props.lightTheme}
+            />
           </Cell>
         </Grid>
       </div>
