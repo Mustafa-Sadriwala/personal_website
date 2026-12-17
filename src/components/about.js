@@ -58,7 +58,7 @@ function About(props) {
   return (
     <React.Fragment>
       <div style={{ zIndex: 5, paddingRight: "5vw", marginBottom: '10vh' }}>
-        <SectionTitle>About Me</SectionTitle>
+        <SectionTitle lightTheme={props.lightTheme}>About Me</SectionTitle>
         <Grid gridGutters={[8, 16, 32]} align={ALIGNMENT.start}>
           <Cell span={[4, 4, 6]} order={[1, 0, 0]}>
             <Paragraph1>

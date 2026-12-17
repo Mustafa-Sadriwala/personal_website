@@ -45,7 +45,12 @@ function Header(props) {
                   style={{
                     paddingBottom: "4vw",
                     paddingLeft: "1vw",
-                    textShadow: glowShadow,
+                    fontSize: "min(4.5vw, 38px)",
+                    fontWeight: 700,
+                    color: stickerColor,
+                    textShadow: props.lightTheme
+                      ? `-1px 0 0 ${halo}, 1px 0 0 ${halo}, 0 -1px 0 ${halo}, 0 1px 0 ${halo}, 0 0 18px ${halo}`
+                      : `-1px 0 0 ${halo}, 1px 0 0 ${halo}, 0 -1px 0 ${halo}, 0 1px 0 ${halo}, 0 0 18px rgba(0, 0, 0, 0.9)`,
                   }}
                 >
                   Hi, my name is..
