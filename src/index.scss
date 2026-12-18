@@ -23,19 +23,5 @@ code {
     monospace;
 }
 
-/* Flipbook easter egg: the top photo of the stack slides off to
-   the side, revealing the next one; it cycles to the bottom. */
-.slide-out {
-  animation: slideOut 0.42s cubic-bezier(0.45, 0, 0.55, 1);
-  will-change: transform;
-}
-@keyframes slideOut {
-  from {
-    transform: translateX(0) rotate(0deg);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(45%) rotate(10deg);
-    opacity: 0;
-  }
-}
+/* Flipbook note: the slide transition lives on the track element
+   in flipbook.js (two opaque boxes translating side by side). */
