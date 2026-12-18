@@ -9,7 +9,6 @@ import {
 } from "baseui/header-navigation";
 import { StyledLink } from "baseui/link";
 import {Checkbox, STYLE_TYPE} from 'baseui/checkbox';
-import {H5} from 'baseui/typography';
 import useWindowDimensions from './windowDimensions';
 import { useScrollPosition } from '@n8tb1t/use-scroll-position'
 
@@ -60,9 +59,15 @@ function NavBar(props) {
           <StyledNavigationList $align={ALIGN.left}>
             <StyledNavigationItem>
             <a href="/#" style={{textDecoration: 'none'}}>
-              <H5 margin={0}>
+              <div className={css({
+                fontFamily: '"DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+                fontWeight: 400,
+                fontSize: '22px',
+                lineHeight: 1.2,
+                color: props.lightTheme ? '#1B331A' : '#FDFBF3',
+              })}>
                 Mustafa Sadriwala
-              </H5>
+              </div>
               </a>
             </StyledNavigationItem>
           </StyledNavigationList>

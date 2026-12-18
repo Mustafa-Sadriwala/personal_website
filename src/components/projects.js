@@ -200,7 +200,9 @@ export default function Projects(props) {
         ></Modal>
       )}
       <div style={{ zIndex: 5, width: "100%" }}>
-        <SectionTitle gridGaps={0}>Projects</SectionTitle>
+        <SectionTitle gridGaps={0} lightTheme={props.lightTheme}>
+          Projects
+        </SectionTitle>
         <div
           style={{
             zIndex: 6,

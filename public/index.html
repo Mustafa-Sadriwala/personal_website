@@ -3,11 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/favicon_io/favicon-32x32.png" />
+    <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon-hand.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#1B331A" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Licensed display face (drop purchased files in public/fonts/);
+         Baloo 2 ExtraBold is the closest free stand-in until then. -->
+    <style>
+      @font-face {
+        font-family: "Seatren";
+        src: url("%PUBLIC_URL%/fonts/Seatren-Regular.woff2") format("woff2");
+        font-weight: 400 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Seatren";
+        src: url("%PUBLIC_URL%/fonts/Seatren-Italic.woff2") format("woff2");
+        font-weight: 400 800;
+        font-style: italic;
+        font-display: swap;
+      }
+    </style>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
     <meta
       name="description"
-      content="Personal website for Mustafa Sadriwala a senior Computer Science student at the University of Texas at Dallas."
+      content="Personal website of Mustafa Sadriwala — software, writing, and painting."
     />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/favicon_io/apple-touch-icon.png" />
     <!--

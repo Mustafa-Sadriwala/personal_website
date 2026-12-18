@@ -9,6 +9,7 @@ import "react-typist/dist/Typist.css";
 import Header from "./components/header";
 import NavBar from "./components/navBar";
 import About from "./components/about";
+import LilyPad from "./components/lilyPad";
 import PixelPond from "./components/pixelPond";
 import Work from "./components/work";
 import Projects from "./components/projects";
@@ -57,26 +58,81 @@ const primitives = {
   accent700: "#1B331A",
 };
 
-const lightTheme = createTheme(primitives, {
-  colors: {
-    // buttonPrimaryFill: primitives.accent,
-    // buttonPrimaryHover: primitives.accent,
-    buttonSecondaryFill: "#D9C29C",
-    buttonSecondaryHover: "#C7A878",
-    buttonSecondaryActive: "#A9885C",
+const DISPLAY_FONT = '"Seatren", "Baloo 2", "Fredoka", sans-serif';
+const BODY_FONT =
+  '"DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Helvetica Neue", sans-serif';
 
-    buttonTertiaryHover: "#E6D6B8",
-    buttonTertiaryActive: "#D9C29C",
+// Type system: Seatren (licensed) owns the hero name and section titles,
+// DM Sans Bold handles small card headers, DM Sans Regular/Medium takes
+// body, labels, and UI. Baloo 2 ExtraBold stands in for Seatren until
+// the licensed files land in public/fonts/. Small headers pick up a
+// subtle emboss so the bold outlined feel carries past the hero.
+function makeTypography(embossShadow) {
+  const type = {};
+  [
+    "DisplayLarge",
+    "DisplayMedium",
+    "DisplaySmall",
+    "DisplayXSmall",
+    "HeadingLarge",
+    "HeadingMedium",
+  ].forEach((key) => {
+    type[key] = { fontFamily: DISPLAY_FONT, fontWeight: 800 };
+  });
+  ["HeadingSmall", "HeadingXSmall"].forEach((key) => {
+    type[key] = {
+      fontFamily: BODY_FONT,
+      fontWeight: 700,
+      textShadow: embossShadow,
+    };
+  });
+  [
+    "LabelLarge",
+    "LabelMedium",
+    "LabelSmall",
+    "LabelXSmall",
+    "ParagraphLarge",
+    "ParagraphMedium",
+    "ParagraphSmall",
+    "ParagraphXSmall",
+  ].forEach((key) => {
+    type[key] = { fontFamily: BODY_FONT };
+  });
+  type.ParagraphLarge = { fontFamily: BODY_FONT, lineHeight: 1.7 };
+  type.ParagraphMedium = { fontFamily: BODY_FONT, lineHeight: 1.7 };
+  return type;
+}
+
+const lightTheme = createTheme(primitives, {
+  typography: makeTypography("0 1px 0 rgba(253, 251, 243, 0.7)"),
+  colors: {
+    buttonPrimaryFill: primitives.accent600,
+    buttonPrimaryHover: primitives.accent500,
+    buttonPrimaryActive: primitives.accent700,
+    buttonPrimaryText: "#FDFBF3",
+    buttonSecondaryFill: primitives.accent600,
+    buttonSecondaryHover: primitives.accent500,
+    buttonSecondaryActive: primitives.accent700,
+    buttonSecondaryText: "#FDFBF3",
+
+    buttonTertiaryHover: primitives.accent50,
+    buttonTertiaryActive: primitives.accent100,
   },
 });
 const darkTheme = createDarkTheme(primitives, {
+  typography: makeTypography("0 1px 0 rgba(0, 0, 0, 0.6)"),
   colors: {
-    buttonSecondaryFill: "#5C4B34",
-    buttonSecondaryHover: "#4A3B29",
-    buttonSecondaryActive: "#6E5C40",
+    buttonPrimaryFill: primitives.accent100,
+    buttonPrimaryHover: primitives.accent50,
+    buttonPrimaryActive: primitives.accent200,
+    buttonPrimaryText: primitives.accent700,
+    buttonSecondaryFill: primitives.accent100,
+    buttonSecondaryHover: primitives.accent50,
+    buttonSecondaryActive: primitives.accent200,
+    buttonSecondaryText: primitives.accent700,
 
-    buttonTertiaryHover: "#5C4B34",
-    buttonTertiaryActive: "#4A3B29",
+    buttonTertiaryHover: primitives.accent600,
+    buttonTertiaryActive: primitives.accent500,
   },
 });
 
@@ -112,13 +168,19 @@ function App() {
           <Header lightTheme={theme === THEME.light} />
         </Centered>
         <Centered id="about">
-          <About lightTheme={theme === THEME.light} />
+          <LilyPad lightTheme={theme === THEME.light} tilt="-0.6deg">
+            <About lightTheme={theme === THEME.light} />
+          </LilyPad>
         </Centered>
         <Centered id="work">
-          <Work lightTheme={theme === THEME.light} />
+          <LilyPad lightTheme={theme === THEME.light} tilt="0.5deg">
+            <Work lightTheme={theme === THEME.light} />
+          </LilyPad>
         </Centered>
         <Centered id="projects">
-          <Projects lightTheme={theme === THEME.light} />
+          <LilyPad lightTheme={theme === THEME.light} tilt="-0.4deg">
+            <Projects lightTheme={theme === THEME.light} />
+          </LilyPad>
         </Centered>
         <CenteredFooter>
           <Footer lightTheme={theme === THEME.light}/>

@@ -28,7 +28,7 @@ function Footer({ lightTheme }) {
 
     const IconWrapper = styled("div", () => {
         return {
-            fill: lightTheme ? "#000" : "#fff",
+            fill: lightTheme ? "#FDFBF3" : "#1B331A",
             ":hover": {
                 transition: "ease 0.7s",
                 transform: "rotate(360deg)"

@@ -19,16 +19,48 @@ function Header(props) {
     paddingTop: 0,
     paddingBottom: 0,
   });
+  // Sticker treatment: a light halo plus a hard offset shadow keeps the
+  // display name legible over any frame of the animated pond.
+  const halo = props.lightTheme ? "#FDFBF3" : "#0A1A12";
+  const stickerShadow = props.lightTheme
+    ? `0.05em 0.05em 0 #4A7F3E, ` +
+      `-0.018em 0 0 ${halo}, 0.018em 0 0 ${halo}, 0 -0.018em 0 ${halo}, 0 0.018em 0 ${halo}, ` +
+      `-0.013em -0.013em 0 ${halo}, 0.013em -0.013em 0 ${halo}, -0.013em 0.013em 0 ${halo}, 0.013em 0.013em 0 ${halo}`
+    : `0.05em 0.05em 0 #000, ` +
+      `-0.018em 0 0 ${halo}, 0.018em 0 0 ${halo}, 0 -0.018em 0 ${halo}, 0 0.018em 0 ${halo}, ` +
+      `-0.013em -0.013em 0 ${halo}, 0.013em -0.013em 0 ${halo}, -0.013em 0.013em 0 ${halo}, 0.013em 0.013em 0 ${halo}`;
+  const stickerColor = props.lightTheme ? "#1B331A" : "#FDFBF3";
+  const glowShadow = props.lightTheme
+    ? `0 0 14px ${halo}, 0 0 4px ${halo}`
+    : `0 0 14px rgba(0, 0, 0, 0.9)`;
   return (
     <React.Fragment>
-      <div className={css({ height: "100vh", width: "100%", zIndex: 5 })}>
-        <div className={css({ paddingTop: "125px" })}>
+      <div
+        className={css({
+          minHeight: "100vh",
+          width: "100%",
+          zIndex: 5,
+          position: "relative",
+          paddingBottom: "140px",
+          boxSizing: "border-box",
+        })}
+      >
+        <div className={css({ paddingTop: "110px" })}>
           <Grid gridGaps={[0, 0, 0]} gridGutters={[8, 16, 32]}>
             <Cell span={[3, 6, 8]}>
               <Cell span={[3, 6, 8]}>
                 <Paragraph1
                   className={headerStyles}
-                  style={{ paddingBottom: "4vw", paddingLeft: "1vw" }}
+                  style={{
+                    paddingBottom: "1vw",
+                    paddingLeft: "1vw",
+                    fontSize: "min(4.5vw, 38px)",
+                    fontWeight: 700,
+                    color: stickerColor,
+                    textShadow: props.lightTheme
+                      ? `-1px 0 0 ${halo}, 1px 0 0 ${halo}, 0 -1px 0 ${halo}, 0 1px 0 ${halo}, 0 0 18px ${halo}`
+                      : `-1px 0 0 ${halo}, 1px 0 0 ${halo}, 0 -1px 0 ${halo}, 0 1px 0 ${halo}, 0 0 18px rgba(0, 0, 0, 0.9)`,
+                  }}
                 >
                   Hi, my name is..
                 </Paragraph1>
@@ -38,7 +70,14 @@ function Header(props) {
                   <Cell span={[3, 6, 8]}>
                     <Heading
                       className={headerStyles}
-                      style={{ fontSize: "15vw", paddingBotom: "5vw" }}
+                      style={{
+                        fontSize: "15vw",
+                        lineHeight: 1,
+                        minHeight: "1em",
+                        paddingBotom: "5vw",
+                        color: stickerColor,
+                        textShadow: stickerShadow,
+                      }}
                     >
                       Mustafa
                     </Heading>
@@ -46,7 +85,14 @@ function Header(props) {
                   <Typist.Delay ms={200} />
                   <Cell span={[3, 6, 8]}>
                     <Heading
-                      style={{ fontSize: "15vw", paddingTop: "4vw" }}
+                      style={{
+                        fontSize: "15vw",
+                        lineHeight: 1,
+                        minHeight: "1em",
+                        paddingTop: "0.5vw",
+                        color: stickerColor,
+                        textShadow: stickerShadow,
+                      }}
                       className={headerStyles}
                     >
                       Sadriwala
@@ -57,27 +103,36 @@ function Header(props) {
                     <Paragraph1
                       style={{
                         fontSize: "min(5vw, 67px)",
-                        paddingTop: "20px",
+                        lineHeight: 1.1,
+                        paddingTop: "12px",
                         paddingLeft: 0,
+                        textShadow: glowShadow,
                       }}
                       className={headerStyles}
                     >
                       "Moose"
                     </Paragraph1>
                   </Cell>
+                  <Typist.Delay ms={400} />
+                  <Cell span={[3, 6, 8]}>
+                    <Paragraph1
+                      style={{
+                        fontSize: "min(3.4vw, 30px)",
+                        lineHeight: 1.2,
+                        fontWeight: 600,
+                        paddingTop: "12px",
+                        paddingLeft: 0,
+                        display: "inline-block",
+                        color: stickerColor,
+                        textShadow: glowShadow,
+                      }}
+                      className={headerStyles}
+                    >
+                      I want to help create the future.
+                    </Paragraph1>
+                  </Cell>
                 </HeadingLevel>
               </Typist>
-              <Cell span={[3, 6, 8]}>
-                {/* <Paragraph1>
-                I'm a fast-learning, honors computer science senior at the University of Texas at Dallas 
-                with an affinity for software development, writing, and painting. For a brief explanation 
-                of recursion check out my personal website&nbsp;
-                <StyledLink href="https://mustafa-sadriwala.github.io/personal_website/">here!</StyledLink>
-              </Paragraph1> */}
-                <Paragraph1 style={{ paddingLeft: "1vw" }}>
-                  I want to help create the future.
-                </Paragraph1>
-              </Cell>
             </Cell>
           </Grid>
         </div>
