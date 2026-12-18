@@ -52,7 +52,7 @@ function Header(props) {
                 <Paragraph1
                   className={headerStyles}
                   style={{
-                    paddingBottom: "3vw",
+                    paddingBottom: "1vw",
                     paddingLeft: "1vw",
                     fontSize: "min(4.5vw, 38px)",
                     fontWeight: 700,
