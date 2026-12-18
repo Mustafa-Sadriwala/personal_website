@@ -23,25 +23,19 @@ code {
     monospace;
 }
 
-/* Flipbook easter egg: the outgoing photo turns away like a page,
-   dimming as it goes, to reveal the next photo underneath. */
-.flipbook-stage {
-  perspective: 1200px;
-}
-.flip-out {
-  animation: flipOut 0.45s cubic-bezier(0.45, 0, 0.55, 1);
-  transform-origin: left center;
+/* Flipbook easter egg: the top photo of the stack slides off to
+   the side, revealing the next one; it cycles to the bottom. */
+.slide-out {
+  animation: slideOut 0.42s cubic-bezier(0.45, 0, 0.55, 1);
   will-change: transform;
 }
-@keyframes flipOut {
+@keyframes slideOut {
   from {
-    transform: rotateY(0deg);
+    transform: translateX(0) rotate(0deg);
     opacity: 1;
-    filter: brightness(1);
   }
   to {
-    transform: rotateY(-72deg);
-    opacity: 0.2;
-    filter: brightness(0.6);
+    transform: translateX(45%) rotate(10deg);
+    opacity: 0;
   }
 }

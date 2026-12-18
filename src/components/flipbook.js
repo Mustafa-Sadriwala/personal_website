@@ -15,28 +15,27 @@ const PHOTOS = [
   { src: skyline, alt: "New York skyline from a window", pos: "50% 50%" },
 ];
 
-// Inline flipbook: the About polaroid. Click it to flip through
-// recent photos in 3D. Starts on the statue shot. The outgoing
-// photo stays mounted while it turns away, so you watch it leave
-// instead of popping out of existence.
-const FLIP_MS = 450;
+// Inline flipbook: a stack of polaroids. Click to slide the top
+// photo off — it cycles to the bottom and the next one is revealed.
+// Starts on the statue shot.
+const SLIDE_MS = 420;
 
 export default function Flipbook() {
   const [css] = useStyletron();
-  const [index, setIndex] = React.useState(0);
-  const [leaving, setLeaving] = React.useState(null);
+  const [order, setOrder] = React.useState(PHOTOS.map((_, i) => i));
+  const [sliding, setSliding] = React.useState(false);
   const timer = React.useRef(null);
 
   React.useEffect(() => () => clearTimeout(timer.current), []);
 
   const flip = () => {
-    if (timer.current) return;
-    setLeaving(index);
-    setIndex((index + 1) % PHOTOS.length);
+    if (sliding) return;
+    setSliding(true);
     timer.current = setTimeout(() => {
-      setLeaving(null);
+      setOrder(([first, ...rest]) => [...rest, first]);
+      setSliding(false);
       timer.current = null;
-    }, FLIP_MS);
+    }, SLIDE_MS);
   };
 
   const polaroid = css({
@@ -52,18 +51,13 @@ export default function Flipbook() {
     },
   });
 
-  const photo = css({
+  const stack = css({
+    position: "relative",
     width: "100%",
     aspectRatio: "1 / 1",
-    objectFit: "cover",
-    display: "block",
-    borderRadius: "2px",
-    backgroundColor: "#1B331A",
   });
 
-  const next = PHOTOS[(index + 1) % PHOTOS.length];
-
-  const leavingPhoto = css({
+  const card = css({
     position: "absolute",
     top: 0,
     left: 0,
@@ -72,29 +66,36 @@ export default function Flipbook() {
     objectFit: "cover",
     display: "block",
     borderRadius: "2px",
+    backgroundColor: "#1B331A",
   });
 
+  const next = PHOTOS[order[1]];
+
   return (
-    <div className={polaroid} onClick={flip} title="click to flip">
-      <div className="flipbook-stage" style={{ position: "relative" }}>
-        <img
-          className={photo}
-          src={PHOTOS[index].src}
-          alt={PHOTOS[index].alt}
-          style={{ objectPosition: PHOTOS[index].pos }}
-        />
-        {leaving !== null && (
-          <img
-            key={leaving}
-            className={`${leavingPhoto} flip-out`}
-            src={PHOTOS[leaving].src}
-            alt=""
-            aria-hidden="true"
-            style={{ objectPosition: PHOTOS[leaving].pos }}
-          />
-        )}
+    <div className={polaroid} onClick={flip} title="click for the next photo">
+      <div className={stack}>
+        {order.map((photoIdx, depth) => {
+          const isTop = depth === 0;
+          return (
+            <img
+              key={photoIdx}
+              className={`${card}${isTop && sliding ? " slide-out" : ""}`}
+              src={PHOTOS[photoIdx].src}
+              alt={isTop ? PHOTOS[photoIdx].alt : ""}
+              aria-hidden={!isTop}
+              style={{
+                objectPosition: PHOTOS[photoIdx].pos,
+                zIndex: PHOTOS.length - depth,
+                transform: `translate(${depth * 7}px, ${depth * -5}px) rotate(${
+                  depth * 1.8
+                }deg)`,
+                filter: `brightness(${1 - depth * 0.07})`,
+              }}
+            />
+          );
+        })}
       </div>
-      {/* Preload the next photo so flips never flash. */}
+      {/* Preload the next photo so slides never flash. */}
       <link rel="preload" as="image" href={next.src} />
     </div>
   );
