@@ -16,15 +16,27 @@ const PHOTOS = [
 ];
 
 // Inline flipbook: the About polaroid. Click it to flip through
-// recent photos in 3D. Starts on the statue shot.
+// recent photos in 3D. Starts on the statue shot. The outgoing
+// photo stays mounted while it turns away, so you watch it leave
+// instead of popping out of existence.
+const FLIP_MS = 450;
+
 export default function Flipbook() {
   const [css] = useStyletron();
   const [index, setIndex] = React.useState(0);
-  const [animated, setAnimated] = React.useState(false);
+  const [leaving, setLeaving] = React.useState(null);
+  const timer = React.useRef(null);
+
+  React.useEffect(() => () => clearTimeout(timer.current), []);
 
   const flip = () => {
-    setAnimated(true);
-    setIndex((i) => (i + 1) % PHOTOS.length);
+    if (timer.current) return;
+    setLeaving(index);
+    setIndex((index + 1) % PHOTOS.length);
+    timer.current = setTimeout(() => {
+      setLeaving(null);
+      timer.current = null;
+    }, FLIP_MS);
   };
 
   const polaroid = css({
@@ -51,17 +63,36 @@ export default function Flipbook() {
 
   const next = PHOTOS[(index + 1) % PHOTOS.length];
 
+  const leavingPhoto = css({
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+    display: "block",
+    borderRadius: "2px",
+  });
+
   return (
     <div className={polaroid} onClick={flip} title="click to flip">
-      <div className="flipbook-stage">
-        <div key={index} className={animated ? "flip-next" : undefined}>
+      <div className="flipbook-stage" style={{ position: "relative" }}>
+        <img
+          className={photo}
+          src={PHOTOS[index].src}
+          alt={PHOTOS[index].alt}
+          style={{ objectPosition: PHOTOS[index].pos }}
+        />
+        {leaving !== null && (
           <img
-            className={photo}
-            src={PHOTOS[index].src}
-            alt={PHOTOS[index].alt}
-            style={{ objectPosition: PHOTOS[index].pos }}
+            key={leaving}
+            className={`${leavingPhoto} flip-out`}
+            src={PHOTOS[leaving].src}
+            alt=""
+            aria-hidden="true"
+            style={{ objectPosition: PHOTOS[leaving].pos }}
           />
-        </div>
+        )}
       </div>
       {/* Preload the next photo so flips never flash. */}
       <link rel="preload" as="image" href={next.src} />

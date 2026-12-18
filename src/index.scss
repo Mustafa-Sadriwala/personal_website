@@ -23,21 +23,25 @@ code {
     monospace;
 }
 
-/* Flipbook easter egg: quick center-axis flip for the photo card. */
+/* Flipbook easter egg: the outgoing photo turns away like a page,
+   dimming as it goes, to reveal the next photo underneath. */
 .flipbook-stage {
   perspective: 1200px;
 }
-.flip-next {
-  animation: flipNext 0.32s cubic-bezier(0.25, 0.8, 0.35, 1);
+.flip-out {
+  animation: flipOut 0.45s cubic-bezier(0.45, 0, 0.55, 1);
+  transform-origin: left center;
   will-change: transform;
 }
-@keyframes flipNext {
+@keyframes flipOut {
   from {
-    transform: rotateY(-38deg) scale(0.97);
-    opacity: 0.55;
+    transform: rotateY(0deg);
+    opacity: 1;
+    filter: brightness(1);
   }
   to {
-    transform: rotateY(0deg) scale(1);
-    opacity: 1;
+    transform: rotateY(-72deg);
+    opacity: 0.2;
+    filter: brightness(0.6);
   }
 }
