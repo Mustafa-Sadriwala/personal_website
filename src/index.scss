@@ -22,3 +22,36 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
 }
+
+/* Flipbook easter egg: 3D page-flip for the photo card. */
+.flipbook-stage {
+  perspective: 1200px;
+}
+.flip-next {
+  animation: flipNext 0.45s ease;
+  transform-origin: left center;
+}
+.flip-prev {
+  animation: flipPrev 0.45s ease;
+  transform-origin: right center;
+}
+@keyframes flipNext {
+  from {
+    transform: rotateY(-75deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+}
+@keyframes flipPrev {
+  from {
+    transform: rotateY(75deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+}
