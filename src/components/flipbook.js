@@ -8,11 +8,11 @@ import cake from "./../assets/flipbook/04-cake.jpg";
 import skyline from "./../assets/flipbook/05-skyline.jpg";
 
 const PHOTOS = [
-  { src: statue, alt: "Mustafa in front of a fountain statue in Rome" },
-  { src: windmills, alt: "Mustafa in front of windmills" },
-  { src: sandwich, alt: "Mustafa holding a sandwich outdoors" },
-  { src: cake, alt: "Mustafa with a slice of cake" },
-  { src: skyline, alt: "New York skyline from a window" },
+  { src: statue, alt: "Mustafa in front of a fountain statue in Rome", pos: "50% 50%" },
+  { src: windmills, alt: "Mustafa in front of windmills", pos: "50% 100%" },
+  { src: sandwich, alt: "Mustafa holding a sandwich outdoors", pos: "50% 45%" },
+  { src: cake, alt: "Mustafa with a slice of cake", pos: "50% 25%" },
+  { src: skyline, alt: "New York skyline from a window", pos: "50% 50%" },
 ];
 
 // Inline flipbook: the About polaroid. Click it to flip through
@@ -20,8 +20,10 @@ const PHOTOS = [
 export default function Flipbook() {
   const [css] = useStyletron();
   const [index, setIndex] = React.useState(0);
+  const [animated, setAnimated] = React.useState(false);
 
   const flip = () => {
+    setAnimated(true);
     setIndex((i) => (i + 1) % PHOTOS.length);
   };
 
@@ -41,7 +43,7 @@ export default function Flipbook() {
   const photo = css({
     width: "100%",
     aspectRatio: "1 / 1",
-    objectFit: "contain",
+    objectFit: "cover",
     display: "block",
     borderRadius: "2px",
     backgroundColor: "#1B331A",
@@ -52,8 +54,13 @@ export default function Flipbook() {
   return (
     <div className={polaroid} onClick={flip} title="click to flip">
       <div className="flipbook-stage">
-        <div key={index} className="flip-next">
-          <img className={photo} src={PHOTOS[index].src} alt={PHOTOS[index].alt} />
+        <div key={index} className={animated ? "flip-next" : undefined}>
+          <img
+            className={photo}
+            src={PHOTOS[index].src}
+            alt={PHOTOS[index].alt}
+            style={{ objectPosition: PHOTOS[index].pos }}
+          />
         </div>
       </div>
       {/* Preload the next photo so flips never flash. */}

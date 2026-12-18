@@ -23,35 +23,21 @@ code {
     monospace;
 }
 
-/* Flipbook easter egg: 3D page-flip for the photo card. */
+/* Flipbook easter egg: quick center-axis flip for the photo card. */
 .flipbook-stage {
   perspective: 1200px;
 }
 .flip-next {
-  animation: flipNext 0.45s ease;
-  transform-origin: left center;
-}
-.flip-prev {
-  animation: flipPrev 0.45s ease;
-  transform-origin: right center;
+  animation: flipNext 0.32s cubic-bezier(0.25, 0.8, 0.35, 1);
+  will-change: transform;
 }
 @keyframes flipNext {
   from {
-    transform: rotateY(-75deg);
-    opacity: 0.4;
+    transform: rotateY(-38deg) scale(0.97);
+    opacity: 0.55;
   }
   to {
-    transform: rotateY(0deg);
-    opacity: 1;
-  }
-}
-@keyframes flipPrev {
-  from {
-    transform: rotateY(75deg);
-    opacity: 0.4;
-  }
-  to {
-    transform: rotateY(0deg);
+    transform: rotateY(0deg) scale(1);
     opacity: 1;
   }
 }
